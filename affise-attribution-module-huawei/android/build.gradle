@@ -35,6 +35,10 @@ if (project.extensions.findByName("kotlin") == null) {
 
 apply plugin: "com.facebook.react"
 
+react {
+  jsRootDir.set(layout.projectDirectory.dir("../src"))
+}
+
 rootProject.allprojects {
   repositories {
     maven { url "https://developer.huawei.com/repo/" }
@@ -59,6 +63,12 @@ android {
 dependencies {
   implementation "com.facebook.react:react-android"
 
-  implementation "com.affise:module-huawei:1.7.18"
+  implementation "com.affise:module-huawei:1.7.19"
+
+  constraints {
+    // Both Huawei SDKs need the release that fixes their duplicate namespace.
+    implementation "com.huawei.hms:ads-identifier:3.4.85.301"
+    implementation "com.huawei.hms:ads-installreferrer:3.4.85.301"
+  }
 }
 

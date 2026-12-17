@@ -3,40 +3,25 @@ import AffiseInternal
 
 
 @objc(AffiseAttributionNative)
-class AffiseAttributionNative: RCTEventEmitter {
+class AffiseAttributionNative: RCTEventEmitter, RCTInitializing {
     
     private let CALLBACK: String = "native_callback"
     private let API: String = "api"
     private let DATA: String = "data"
 
     private var apiWrapper: AffiseApiWrapper? = nil
-    private var app: UIApplication? = nil
-    private var launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    private var initialLaunchOptions: [AnyHashable: Any] = [:]
+
+    override var launchOptions: [AnyHashable: Any] {
+        get { initialLaunchOptions }
+        set { initialLaunchOptions = newValue }
+    }
 
     @objc
     override static func requiresMainQueueSetup() -> Bool{
         return false;
     }
     
-    override var bridge: RCTBridge! {
-        set(bridge) {
-            super.bridge = bridge
-
-            launchOptions = bridge?.launchOptions as? [UIApplication.LaunchOptionsKey: Any] ?? nil
-            app = UIApplication.shared
-            
-            apiInit()
-        }
-        get {
-            return super.bridge
-        }
-    }
-
-    @objc
-    override func constantsToExport() -> [AnyHashable: Any]!{
-        return [:];
-    }
-
     override func supportedEvents() -> [String]! {
         return [self.CALLBACK];
     }
@@ -48,9 +33,9 @@ class AffiseAttributionNative: RCTEventEmitter {
         )
     }
 
-    private func apiInit() {
-        guard let app = app else { return }
-        apiWrapper = AffiseApiWrapper(app, launchOptions: launchOptions)
+    func initialize() {
+        let options = launchOptions as? [UIApplication.LaunchOptionsKey: Any]
+        apiWrapper = AffiseApiWrapper(UIApplication.shared, launchOptions: options)
         apiWrapper?.react()
                
         apiWrapper?.setCallback { (apiName: String, data: [String: Any?]) in

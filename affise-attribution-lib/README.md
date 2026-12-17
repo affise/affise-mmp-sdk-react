@@ -37,9 +37,11 @@
     - [Integrate npm package](#integrate-npm-package)
     - [Modules](#modules)
       - [React](#react)
+        - [iOS (SwiftPM)](#ios-swiftpm)
+        - [iOS (CocoaPods Autolinking)](#ios-cocoapods-autolinking)
       - [Manual Native](#manual-native)
         - [Android](#android)
-        - [iOS](#ios)
+        - [iOS CocoaPods](#ios-cocoapods)
       - [Installed active modules](#installed-active-modules)
       - [Manual exclude modules](#manual-exclude-modules)
       - [Module AdService](#module-adservice)
@@ -59,7 +61,7 @@
       - [Domain](#domain)
     - [Requirements](#requirements)
       - [Android](#android-1)
-      - [iOS](#ios-1)
+      - [iOS](#ios)
     - [Persistent data](#persistent-data)
     - [Reinstall tracking](#reinstall-tracking)
 - [Features](#features)
@@ -68,6 +70,7 @@
     - [AdService](#adservice)
     - [Advertising](#advertising)
     - [AndroidId](#androidid)
+    - [Hardware](#hardware)
     - [Huawei](#huawei)
     - [Meta](#meta)
     - [Network](#network)
@@ -96,10 +99,10 @@
   - [Links](#links)
     - [Deeplinks](#deeplinks)
       - [Android](#android-2)
-      - [iOS](#ios-2)
+      - [iOS](#ios-1)
     - [AppLinks](#applinks)
       - [Android](#android-3)
-      - [iOS](#ios-3)
+      - [iOS](#ios-2)
     - [Get deferred deeplink](#get-deferred-deeplink)
     - [Get deferred deeplink value](#get-deferred-deeplink-value)
   - [Offline mode](#offline-mode)
@@ -122,7 +125,7 @@
   - [Version](#version)
   - [Version native](#version-native)
 - [Troubleshoots](#troubleshoots)
-  - [iOS](#ios-4)
+  - [iOS](#ios-3)
 
 # Description
 
@@ -133,8 +136,9 @@ referrer.
 
 ### SDK compatibility
 
-- `Xcode`   `14.2+`
-- `iOS`     `12+`
+- `React Native` `0.89+` for iOS
+- `Xcode`   `16.1+`
+- `iOS`     `15.1+`
 - `Android` `24+`
 
 ## Integration
@@ -204,6 +208,32 @@ npm install affise-attribution-module-subscription
 npm install affise-attribution-module-tiktok
 ```
 
+##### iOS (SwiftPM)
+
+React Native autolinking adds the native Affise SDK and modules through Swift Package Manager.
+
+In the app's [Podfile](https://github.com/affise/affise-mmp-sdk-react/blob/main/affise-attribution-lib/example/ios/Podfile), enable dynamic frameworks before calling `use_react_native!`:
+
+```ruby
+# Required with dynamic frameworks on React Native 0.89.0.
+ENV['RCT_USE_PREBUILT_RNCORE'] = '0'
+use_frameworks! :linkage => :dynamic
+```
+
+Remove any manual Affise pod declarations and run `pod install`. The `affise-podspecs` source is not required for this setup.
+
+##### iOS (CocoaPods Autolinking)
+
+To install the native Affise SDK and modules through CocoaPods instead of SwiftPM, add these lines to the app's Podfile before `use_native_modules!`:
+
+```ruby
+ENV['AFFISE_USE_COCOAPODS'] = '1'
+source 'https://github.com/affise/affise-podspecs'
+source 'https://cdn.cocoapods.org/'
+```
+
+Run `pod install` after switching modes. React Native autolinking still selects the pods; do not add them manually. When `AFFISE_USE_COCOAPODS` is unset, Affise uses SwiftPM.
+
 #### Manual Native
 
 It is better to use the [recommended dependency installation](#react) method
@@ -228,10 +258,10 @@ Add modules to Android project
 | `META`         | [![module-meta](https://img.shields.io/maven-central/v/com.affise/module-meta?label=latest)](https://mvnrepository.com/artifact/com.affise/module-meta)             |
 | `TIKTOK`       | [![module-tiktok](https://img.shields.io/maven-central/v/com.affise/module-tiktok?label=latest)](https://mvnrepository.com/artifact/com.affise/module-tiktok)             |
 
-Example [`example/android/app/build.gradle`](example/android/app/build.gradle)
+Example [`example/android/app/build.gradle`](https://github.com/affise/affise-mmp-sdk-react/blob/main/affise-attribution-lib/example/android/app/build.gradle)
 
 ```gradle
-final affise_version = '1.7.18'
+final affise_version = '1.7.19'
 
 dependencies {
     // Affise modules
@@ -251,33 +281,35 @@ dependencies {
 }
 ```
 
-##### iOS
+##### iOS CocoaPods
 
 Add modules to iOS project
 
 | Module         |                                       Version                                        |
 |----------------|:------------------------------------------------------------------------------------:|
-| `ADSERVICE`    | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `ADVERTISING`  | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `APPSFLYER`    | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `HARDWARE`     | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `LINK`         | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `PERSISTENT`   | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `STATUS`       | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `SUBSCRIPTION` | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-| `TIKTOK`       | [![latest](https://badges.ws/cocoapods/v/AffiseModule)](https://github.com/CocoaPods/Specs/tree/master/Specs/0/3/d/AffiseModule/) |
-
-Example [example/ios/Podfile](example/ios/Podfile)
+| `ADSERVICE`    | [![pod v1.7.19](https://badges.ws/badge/pod-v1.7.19-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `ADVERTISING`  | [![pod v1.7.19](https://badges.ws/badge/pod-v1.7.19-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `APPSFLYER`    | [![pod v1.7.19](https://badges.ws/badge/pod-v1.7.19-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `GOOGLE`       | [![pod v1.7.19](https://badges.ws/badge/pod-v1.7.19-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `HARDWARE`     | [![pod v1.7.19](https://badges.ws/badge/pod-v1.7.19-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `LINK`         | [![pod v1.7.19](https://badges.ws/badge/pod-v1.7.19-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `PERSISTENT`   | [![pod v1.7.19](https://badges.ws/badge/pod-v1.7.19-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `STATUS`       | [![pod v1.7.19](https://badges.ws/badge/pod-v1.7.19-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `SUBSCRIPTION` | [![pod v1.7.19](https://badges.ws/badge/pod-v1.7.19-3b82f6)](https://github.com/affise/affise-podspecs) |
+| `TIKTOK`       | [![pod v1.7.19](https://badges.ws/badge/pod-v1.7.19-3b82f6)](https://github.com/affise/affise-podspecs) |
 
 ```ruby
-target 'YourAppProject' do
-  # ...
+ENV['AFFISE_USE_COCOAPODS'] = '1'
+source 'https://github.com/affise/affise-podspecs'
+source 'https://cdn.cocoapods.org/'
 
-  affise_version = '1.7.18'
-  # Affise Modules
+target 'YourAppProject' do
+  affise_version = '1.7.19'
+
   pod 'AffiseModule/AdService', affise_version
   pod 'AffiseModule/Advertising', affise_version
   pod 'AffiseModule/AppsFlyer', affise_version
+  pod 'AffiseModule/Google', affise_version
   pod 'AffiseModule/Hardware', affise_version
   pod 'AffiseModule/Link', affise_version
   pod 'AffiseModule/Persistent', affise_version
@@ -286,6 +318,8 @@ target 'YourAppProject' do
   pod 'AffiseModule/TikTok', affise_version
 end
 ```
+
+Run `pod install`.
 
 #### Installed active modules
 
@@ -580,7 +614,7 @@ Affise.module.tikTok.hasModule().then((hasModule) => {
 
 After dependency is added, and project is sync with `npm install` and initialize.
 
-> Demo app [App.tsx](example/src/App.tsx)
+> Demo app [App.tsx](https://github.com/affise/affise-mmp-sdk-react/blob/main/affise-attribution-lib/example/src/App.tsx)
 
 ```typescript jsx
 import {
@@ -667,7 +701,7 @@ For a minimal working functionality your app needs to declare internet permissio
 ```
 
 OAID certificate in your project (Optional)
-[`example/android/app/src/main/assets/oaid.cert.pem`](example/android/app/src/main/assets/oaid.cert.pem)
+[`example/android/app/src/main/assets/oaid.cert.pem`](https://github.com/affise/affise-mmp-sdk-react/blob/main/affise-attribution-lib/example/android/app/src/main/assets/oaid.cert.pem)
 
 #### iOS
 
@@ -676,7 +710,7 @@ For working functionality your app needs to declare [`NSUserTrackingUsageDescrip
 
 Open XCode project `info.plist` and add key `NSUserTrackingUsageDescription` with string value
 
-Example [`info.plist`](example/ios/AffiseAttributionLibExample/Info.plist):
+Example [`info.plist`](https://github.com/affise/affise-mmp-sdk-react/blob/main/affise-attribution-lib/example/ios/AffiseAttributionLibExample/Info.plist):
 
 ```xml
 <plist version="1.0">
@@ -703,9 +737,8 @@ To simulate multiple device install for testing purpose you can use one of two o
 
 `iOS`
 
-```ruby
-# Disable module dependency
-# pod 'AffiseModule/Persistent', affise_version
+```console
+npm uninstall affise-attribution-module-persistent
 ```
 
 `Android`
@@ -745,9 +778,8 @@ First mode require:
 
 - Enabling [Affise Persistent Module](#module-persistent) for `iOS`
 
-```ruby
-# Enable module dependency
-pod 'AffiseModule/Persistent', affise_version
+```console
+npm install affise-attribution-module-persistent
 ```
 
 - Enabling [Affise AndroidId Module](#modules) for `Android`
@@ -935,7 +967,7 @@ AddToCartEvent()
 
 ## Events tracking
 
-> Demo app [DefaultEventsFactory.ts](example/src/affise/factories/DefaultEventsFactory.ts)
+> Demo app [DefaultEventsFactory.ts](https://github.com/affise/affise-mmp-sdk-react/blob/main/affise-attribution-lib/example/src/factories/DefaultEventsFactory.ts)
 
 For example, we want to track what items usually user adds to shopping cart. To send event first create it with
 following code
@@ -1273,7 +1305,7 @@ class AppDelegate ... {
 }
 ```
 
-For `Objective-C` edit [`AppDelegate.mm`](example/ios/AffiseAttributionLibExample/AppDelegate.mm)
+For `Objective-C` edit [`AppDelegate.mm`](https://github.com/affise/affise-mmp-sdk-react/blob/main/affise-attribution-lib/example/ios/AffiseAttributionLibExample/AppDelegate.mm)
 
 ```objective-c
 #import <AffiseAttributionLib/AffiseAttributionLib-Swift.h>
@@ -1407,7 +1439,7 @@ xcrun simctl openurl booted "YOUR_SCHEME://YOUR_DOMAIN/somepath?param=1&list=som
 
 To integrate deeplink support in android you need:
 
-- Add intent filter to one of your activities [`AndroidManifest.xml example`](example/android/app/src/main/AndroidManifest.xml)
+- Add intent filter to one of your activities [`AndroidManifest.xml example`](https://github.com/affise/affise-mmp-sdk-react/blob/main/affise-attribution-lib/example/android/app/src/main/AndroidManifest.xml)
 
 - Add **custom** scheme (**NOT** `http` or `https`) and host to filter
 
@@ -1432,7 +1464,7 @@ Example: `myapp://mydomain.com`
 
 To integrate deeplink support in iOS you need:
 
-- Add deeplink handler [React Docs](https://reactnavigation.org/docs/deep-linking/#set-up-with-bare-react-native-projects). [`example AppDelegate.mm`](example/ios/AffiseAttributionLibExample/AppDelegate.mm)
+- Add deeplink handler [React Docs](https://reactnavigation.org/docs/deep-linking/#set-up-with-bare-react-native-projects). [`example AppDelegate.mm`](https://github.com/affise/affise-mmp-sdk-react/blob/main/affise-attribution-lib/example/ios/AffiseAttributionLibExample/AppDelegate.mm)
 
 ```objective-c
 - (BOOL)application:(UIApplication *)application openURL:(NSURL *)url
@@ -1443,7 +1475,7 @@ To integrate deeplink support in iOS you need:
 }
 ```
 
-- Add key `CFBundleURLTypes` to `Info.plist` [`example Info.plist`](example/ios/AffiseAttributionLibExample/Info.plist)
+- Add key `CFBundleURLTypes` to `Info.plist` [`example Info.plist`](https://github.com/affise/affise-mmp-sdk-react/blob/main/affise-attribution-lib/example/ios/AffiseAttributionLibExample/Info.plist)
 
 Example: `YOUR_SCHEME://YOUR_DOMAIN`
 
@@ -1485,7 +1517,7 @@ Example: `myapp://mydomain.com`
 
 To integrate applink support in android you need:
 
-- Add intent filter to one of your activities [`AndroidManifest.xml example`](example/android/app/src/main/AndroidManifest.xml)
+- Add intent filter to one of your activities [`AndroidManifest.xml example`](https://github.com/affise/affise-mmp-sdk-react/blob/main/affise-attribution-lib/example/android/app/src/main/AndroidManifest.xml)
 
 - Add `https` or `http` scheme and host to filter
 
@@ -1892,7 +1924,7 @@ Configure your app to send postback copies to Affise:
 Add key `NSAdvertisingAttributionReportEndpoint` to `Info.plist`
 Set key value to `https://affise-skadnetwork.com/`
 
-Example: [`example/ios/AffiseAttributionLibExample/Info.plist`](example/ios/AffiseAttributionLibExample/Info.plist)
+Example: [`example/ios/AffiseAttributionLibExample/Info.plist`](https://github.com/affise/affise-mmp-sdk-react/blob/main/affise-attribution-lib/example/ios/AffiseAttributionLibExample/Info.plist)
 
 ```xml
 <key>CFBundleURLTypes</key>

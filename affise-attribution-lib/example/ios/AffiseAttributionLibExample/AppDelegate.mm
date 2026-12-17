@@ -3,22 +3,13 @@
 #import <React/RCTBundleURLProvider.h>
 #import <React/RCTLinkingManager.h>
 #import <ReactAppDependencyProvider/RCTAppDependencyProvider.h>
+#import <React_RCTAppDelegate/RCTDefaultReactNativeFactoryDelegate.h>
+#import <React_RCTAppDelegate/RCTReactNativeFactory.h>
 
-@implementation AppDelegate
+@interface AffiseReactNativeDelegate : RCTDefaultReactNativeFactoryDelegate
+@end
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
-{
-  self.moduleName = @"AffiseAttributionLibExample";
-  self.dependencyProvider = [RCTAppDependencyProvider new];
-  self.initialProps = @{};
-
-  return [super application:application didFinishLaunchingWithOptions:launchOptions];
-}
-
-- (NSURL *)sourceURLForBridge:(RCTBridge *)bridge
-{
-  return [self bundleURL];
-}
+@implementation AffiseReactNativeDelegate
 
 - (NSURL *)bundleURL
 {
@@ -27,6 +18,26 @@
 #else
   return [[NSBundle mainBundle] URLForResource:@"main" withExtension:@"jsbundle"];
 #endif
+}
+
+@end
+
+@implementation AppDelegate {
+  AffiseReactNativeDelegate *_reactNativeDelegate;
+  RCTReactNativeFactory *_reactNativeFactory;
+}
+
+- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
+{
+  _reactNativeDelegate = [AffiseReactNativeDelegate new];
+  _reactNativeDelegate.dependencyProvider = [RCTAppDependencyProvider new];
+  _reactNativeFactory = [[RCTReactNativeFactory alloc] initWithDelegate:_reactNativeDelegate];
+
+  self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
+  [_reactNativeFactory startReactNativeWithModuleName:@"AffiseAttributionLibExample"
+                                            inWindow:self.window
+                                       launchOptions:launchOptions];
+  return YES;
 }
 
 - (BOOL)application:(UIApplication *)application openURL:(NSURL *)url

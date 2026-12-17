@@ -1,0 +1,64 @@
+name: 'Publication status'
+description: 'Report per-package publication outcomes'
+
+inputs:
+  packages:
+    description: 'Expected packages and their step outcomes, one package=outcome per line'
+    required: true
+  required-package:
+    description: 'Package that must be published for the release to succeed'
+    required: true
+
+outputs:
+  icon:
+    description: 'Release status icon'
+    value: ${{ steps.format.outputs.icon }}
+  report:
+    description: 'Multiline list of package statuses'
+    value: ${{ steps.format.outputs.report }}
+  required_published:
+    description: 'Whether the required package was published'
+    value: ${{ steps.format.outputs.required_published }}
+
+runs:
+  using: composite
+  steps:
+    - name: Format publication outcomes
+      id: format
+      shell: bash
+      env:
+        PACKAGE_OUTCOMES: ${{ inputs.packages }}
+        REQUIRED_PACKAGE: ${{ inputs['required-package'] }}
+      run: |
+        icon='🟢'
+        report=()
+        required_published=false
+        while IFS='=' read -r package outcome; do
+          [[ -n "$package" ]] || continue
+          if [[ "$outcome" == success ]]; then
+            report+=("✅ $package")
+            if [[ "$package" == "$REQUIRED_PACKAGE" ]]; then
+              required_published=true
+            fi
+          else
+            report+=("❌ $package")
+            icon='🟡'
+          fi
+        done <<< "$PACKAGE_OUTCOMES"
+
+        if (( ${#report[@]} == 0 )); then
+          echo '::error::No package outcomes provided'
+          exit 1
+        fi
+
+        if [[ "$required_published" == false ]]; then
+          icon='🔴'
+        fi
+
+        {
+          printf 'icon=%s\n' "$icon"
+          printf 'required_published=%s\n' "$required_published"
+          echo 'report<<PUBLISH_STATUS'
+          printf '%s\n' "${report[@]}"
+          echo 'PUBLISH_STATUS'
+        } >> "$GITHUB_OUTPUT"

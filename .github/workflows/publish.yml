@@ -74,12 +74,15 @@ jobs:
 
       # Package affise-attribution-lib
       - name: NPM Install
+        id: install_attribution_lib
+        continue-on-error: true
         working-directory: affise-attribution-lib
         run: npm ci
 
       - name: Publish attribution-lib
         id: publish_release_attribution_lib
-        if: ${{ !contains(github.event.ref, '-') }}
+        if: ${{ steps.install_attribution_lib.outcome == 'success' && !contains(github.event.ref, '-') }}
+        continue-on-error: true
         working-directory: affise-attribution-lib
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # skip for OIDC
@@ -87,7 +90,8 @@ jobs:
 
       - name: Publish Beta attribution-lib
         id: publish_beta_attribution_lib
-        if: contains(github.event.ref, '-beta')
+        if: ${{ steps.install_attribution_lib.outcome == 'success' && contains(github.event.ref, '-beta') }}
+        continue-on-error: true
         working-directory: affise-attribution-lib
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # skip for OIDC
@@ -394,30 +398,29 @@ jobs:
         run: npm publish --tag beta
 
       # Package affise-attribution-module-rustore
-      # Temporarily disabled until the native module is available.
-      # - name: NPM Install
-      #   id: install_module_rustore
-      #   continue-on-error: true
-      #   working-directory: affise-attribution-module-rustore
-      #   run: npm install
+      - name: NPM Install
+        id: install_module_rustore
+        continue-on-error: true
+        working-directory: affise-attribution-module-rustore
+        run: npm install
 
-      # - name: Publish module-rustore
-      #   id: publish_release_module_rustore
-      #   if: ${{ steps.install_module_rustore.outcome == 'success' && !contains(github.event.ref, '-') }}
-      #   continue-on-error: true
-      #   working-directory: affise-attribution-module-rustore
-      #   env:
-      #     NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # skip for OIDC
-      #   run: npm publish
+      - name: Publish module-rustore
+        id: publish_release_module_rustore
+        if: ${{ steps.install_module_rustore.outcome == 'success' && !contains(github.event.ref, '-') }}
+        continue-on-error: true
+        working-directory: affise-attribution-module-rustore
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # skip for OIDC
+        run: npm publish
 
-      # - name: Publish Beta module-rustore
-      #   id: publish_beta_module_rustore
-      #   if: ${{ steps.install_module_rustore.outcome == 'success' && contains(github.event.ref, '-beta') }}
-      #   continue-on-error: true
-      #   working-directory: affise-attribution-module-rustore
-      #   env:
-      #     NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # skip for OIDC
-      #   run: npm publish --tag beta
+      - name: Publish Beta module-rustore
+        id: publish_beta_module_rustore
+        if: ${{ steps.install_module_rustore.outcome == 'success' && contains(github.event.ref, '-beta') }}
+        continue-on-error: true
+        working-directory: affise-attribution-module-rustore
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # skip for OIDC
+        run: npm publish --tag beta
 
       # Package affise-attribution-module-status
       - name: NPM Install
@@ -496,39 +499,29 @@ jobs:
 
       - name: Summarize npm publication
         id: publish_summary
-        if: ${{ steps.publish_release_attribution_lib.outcome == 'success' || steps.publish_beta_attribution_lib.outcome == 'success' }}
-        env:
-          PUBLISH_STEPS: ${{ toJSON(steps) }}
-        run: |
-          node --input-type=module <<'NODE'
-          import { appendFileSync } from 'node:fs';
-
-          const steps = JSON.parse(process.env.PUBLISH_STEPS);
-          const isBeta = steps.publish_beta_attribution_lib?.outcome === 'success';
-          const prefix = isBeta ? 'publish_beta_' : 'publish_release_';
-          const packages = Object.entries(steps).filter(([id]) => id.startsWith(prefix));
-          const notPublished = [];
-
-          for (const [id, { outcome }] of packages) {
-            if (outcome === 'success') continue;
-
-            const key = id.slice(prefix.length);
-            const name = key.replaceAll('_', '-');
-            const reason = steps['install_' + key]?.outcome === 'failure'
-              ? 'install failed'
-              : outcome === 'failure' ? 'publish failed' : 'skipped';
-            notPublished.push(name + ' (' + reason + ')');
-          }
-
-          const published = packages.length - notPublished.length;
-          const status = notPublished.length === 0 ? '🟢' : '🟡';
-          const details = notPublished.length === 0 ? '' : 'Not published: ' + notPublished.join('; ');
-          appendFileSync(process.env.GITHUB_OUTPUT,
-            'status=' + status + '\n' +
-            'published=' + published + '\n' +
-            'total=' + packages.length + '\n' +
-            'details=' + details + '\n');
-          NODE
+        if: ${{ !contains(github.event.ref, '-') || contains(github.event.ref, '-beta') }}
+        uses: ./.github/actions/publish-status
+        with:
+          required-package: attribution-lib
+          # Keep entries for disabled publish steps: an empty outcome is not a success.
+          packages: |-
+            attribution-lib=${{ contains(github.event.ref, '-beta') && steps.publish_beta_attribution_lib.outcome || steps.publish_release_attribution_lib.outcome }}
+            module-adservice=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_adservice.outcome || steps.publish_release_module_adservice.outcome }}
+            module-advertising=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_advertising.outcome || steps.publish_release_module_advertising.outcome }}
+            module-androidid=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_androidid.outcome || steps.publish_release_module_androidid.outcome }}
+            module-appsflyer=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_appsflyer.outcome || steps.publish_release_module_appsflyer.outcome }}
+            module-google=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_google.outcome || steps.publish_release_module_google.outcome }}
+            module-hardware=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_hardware.outcome || steps.publish_release_module_hardware.outcome }}
+            module-huawei=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_huawei.outcome || steps.publish_release_module_huawei.outcome }}
+            module-link=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_link.outcome || steps.publish_release_module_link.outcome }}
+            module-meta=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_meta.outcome || steps.publish_release_module_meta.outcome }}
+            module-network=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_network.outcome || steps.publish_release_module_network.outcome }}
+            module-persistent=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_persistent.outcome || steps.publish_release_module_persistent.outcome }}
+            module-phone=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_phone.outcome || steps.publish_release_module_phone.outcome }}
+            module-rustore=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_rustore.outcome || steps.publish_release_module_rustore.outcome }}
+            module-status=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_status.outcome || steps.publish_release_module_status.outcome }}
+            module-subscription=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_subscription.outcome || steps.publish_release_module_subscription.outcome }}
+            module-tiktok=${{ contains(github.event.ref, '-beta') && steps.publish_beta_module_tiktok.outcome || steps.publish_release_module_tiktok.outcome }}
 
       - name: Tg Release failed
         continue-on-error: true
@@ -556,11 +549,15 @@ jobs:
           format: markdown
           disable_web_page_preview: true
           message: |
-            ${{ steps.publish_summary.outputs.status }} React Native `${{ steps.version_tag.outputs.VERSION }}` release
-            published ${{ steps.publish_summary.outputs.published }} / ${{ steps.publish_summary.outputs.total }}
-            ${{ steps.publish_summary.outputs.details }}
+            ${{ steps.publish_summary.outputs.icon }} React Native `${{ steps.version_tag.outputs.VERSION }}` release${{ steps.publish_summary.outputs.required_published == 'false' && ' failed' || '' }}
+
+            ${{ steps.publish_summary.outputs.report }}
 
             [Changelog](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/CHANGELOG.md)
+
+      - name: Fail if attribution-lib was not published
+        if: ${{ steps.publish_summary.outputs.required_published == 'false' }}
+        run: exit 1
 
       - name: Release
         if: ${{ !contains(github.event.ref, '-') }}

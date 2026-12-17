@@ -13,5 +13,13 @@ Pod::Spec.new do |s|
   s.platforms    = { :ios => min_ios_version_supported }
   s.source       = { :git => "https://github.com/affise/affise-mmp-sdk-react.git", :tag => "#{s.version}" }
 
-  s.dependency "AffiseModule/TikTok", s.version
+  s.source_files = "ios/AffiseAttributionModuleTiktok.m"
+  if ENV.key?("AFFISE_USE_COCOAPODS")
+    s.dependency "AffiseModule/TikTok", s.version.to_s
+  else
+    spm_dependency s,
+      url: "https://github.com/affise/affise-mmp-sdk-ios.git",
+      requirement: { kind: "exactVersion", version: s.version.to_s },
+      products: ["AffiseModuleTikTok"]
+  end
 end
