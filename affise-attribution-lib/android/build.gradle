@@ -2,7 +2,6 @@ buildscript {
   // Buildscript is evaluated before everything else so we can't use getExtOrDefault
   def kotlin_version = rootProject.ext.has("kotlinVersion") ? rootProject.ext.get("kotlinVersion") : project.properties["AffiseAttributionNative_kotlinVersion"]
   ext {
-      affise_version = '1.7.19'
       agp_version = '7.2.2'
   }
 
@@ -17,6 +16,8 @@ buildscript {
     classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
   }
 }
+
+final affise_version = '1.7.20'
 
 apply plugin: "com.android.library"
 apply plugin: "kotlin-android"
@@ -61,6 +62,17 @@ android {
 repositories {
   mavenCentral()
   google()
+}
+
+rootProject.allprojects {
+  repositories {
+    maven {
+      url = uri("https://europe-west4-maven.pkg.dev/ma-sdk/sdk")
+      content {
+        includeGroup("com.affise")
+      }
+    }
+  }
 }
 
 def kotlin_version = getExtOrDefault("kotlinVersion")

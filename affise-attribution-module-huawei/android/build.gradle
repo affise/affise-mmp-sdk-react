@@ -26,6 +26,8 @@ buildscript {
 }
 
 
+final affise_version = '1.7.20'
+
 apply plugin: "com.android.library"
 
 if (project.extensions.findByName("kotlin") == null) {
@@ -63,12 +65,6 @@ android {
 dependencies {
   implementation "com.facebook.react:react-android"
 
-  implementation "com.affise:module-huawei:1.7.19"
-
-  constraints {
-    // Both Huawei SDKs need the release that fixes their duplicate namespace.
-    implementation "com.huawei.hms:ads-identifier:3.4.85.301"
-    implementation "com.huawei.hms:ads-installreferrer:3.4.85.301"
-  }
+  implementation "com.affise:module-huawei:$affise_version"
 }
 

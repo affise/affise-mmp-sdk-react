@@ -3,6 +3,8 @@ plugins {
     id "com.facebook.react"
 }
 
+final affise_version = '1.7.20'
+
 /**
  * The react.gradle file registers a task for each build variant (e.g. bundleDebugJsAndAssets
  * and bundleReleaseJsAndAssets).
@@ -139,7 +141,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "1.7.19"
+        versionName "1.7.20"
     }
 
     buildFeatures {
@@ -184,8 +186,6 @@ android {
         }
     }
 }
-
-final affise_version = '1.7.19'
 
 dependencies {
     implementation fileTree(dir: "libs", include: ["*.jar"])

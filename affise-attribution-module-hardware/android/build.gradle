@@ -26,6 +26,8 @@ buildscript {
 }
 
 
+final affise_version = '1.7.20'
+
 apply plugin: "com.android.library"
 
 if (project.extensions.findByName("kotlin") == null) {
@@ -57,6 +59,6 @@ android {
 dependencies {
   implementation "com.facebook.react:react-android"
   
-  implementation "com.affise:module-hardware:1.7.19"
+  implementation "com.affise:module-hardware:$affise_version"
 }
 

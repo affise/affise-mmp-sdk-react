@@ -33,7 +33,7 @@ target 'AffiseAttributionLibExample' do
   # uncomment affise_version and the pods you need. Keep affise-attribution-lib
   # and remove the matching npm module packages or disable their iOS autolinking.
   # https://github.com/affise/affise-mmp-sdk-react/blob/main/README.md#ios-cocoapods
-  # affise_version = '1.7.19'
+  # affise_version = '1.7.20'
   # pod 'AffiseModule/AdService', affise_version
   # pod 'AffiseModule/Advertising', affise_version
   # pod 'AffiseModule/AppsFlyer', affise_version

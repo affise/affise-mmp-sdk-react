@@ -1012,49 +1012,49 @@ acorn@^8.15.0:
   integrity sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==
 
 "affise-attribution-module-adservice@file:../../affise-attribution-module-adservice":
-  version "1.7.19"
+  version "1.7.20"
 
 "affise-attribution-module-advertising@file:../../affise-attribution-module-advertising":
-  version "1.7.19"
+  version "1.7.20"
 
 "affise-attribution-module-androidid@file:../../affise-attribution-module-androidid":
-  version "1.7.19"
+  version "1.7.20"
 
 "affise-attribution-module-appsflyer@file:../../affise-attribution-module-appsflyer":
-  version "1.7.19"
+  version "1.7.20"
 
 "affise-attribution-module-google@file:../../affise-attribution-module-google":
-  version "1.7.19"
+  version "1.7.20"
 
 "affise-attribution-module-hardware@file:../../affise-attribution-module-hardware":
-  version "1.7.19"
+  version "1.7.20"
 
 "affise-attribution-module-huawei@file:../../affise-attribution-module-huawei":
-  version "1.7.19"
+  version "1.7.20"
 
 "affise-attribution-module-link@file:../../affise-attribution-module-link":
-  version "1.7.19"
+  version "1.7.20"
 
 "affise-attribution-module-meta@file:../../affise-attribution-module-meta":
-  version "1.7.19"
+  version "1.7.20"
 
 "affise-attribution-module-network@file:../../affise-attribution-module-network":
-  version "1.7.19"
+  version "1.7.20"
 
 "affise-attribution-module-persistent@file:../../affise-attribution-module-persistent":
-  version "1.7.19"
+  version "1.7.20"
 
 "affise-attribution-module-phone@file:../../affise-attribution-module-phone":
-  version "1.7.19"
+  version "1.7.20"
 
 "affise-attribution-module-status@file:../../affise-attribution-module-status":
-  version "1.7.19"
+  version "1.7.20"
 
 "affise-attribution-module-subscription@file:../../affise-attribution-module-subscription":
-  version "1.7.19"
+  version "1.7.20"
 
 "affise-attribution-module-tiktok@file:../../affise-attribution-module-tiktok":
-  version "1.7.19"
+  version "1.7.20"
 
 agent-base@^7.1.2:
   version "7.1.4"
